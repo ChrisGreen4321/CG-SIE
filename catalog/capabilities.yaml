@@ -1,0 +1,104 @@
+# Market capability catalog: what leading SIEMs offer.
+#
+# prevalence: share of the reference vendors (below) that ship the capability (0-1).
+#             This is a starting baseline from the maintainers; the market monitor
+#             raises an item's priority when it trends in monitored sources.
+# strategy:   how CG-SIE can close the gap automatically:
+#               builtin      - implemented in core code (registered at import)
+#               sigma_pack   - import matching SigmaHQ rules (fully automatic)
+#               parser_spec  - generate a declarative parser (auto-enabled after self-test)
+#               rule         - generate a Sigma rule (auto-enabled after validation)
+#               plugin       - generate a Python plugin (staged for human review)
+#               manual       - needs engineering; tracked in the backlog only
+# Reference vendors: Splunk ES, Microsoft Sentinel, Google SecOps, Elastic Security,
+# CrowdStrike Falcon NG-SIEM, IBM QRadar, Sumo Logic, Exabeam, Rapid7 InsightIDR, Wazuh.
+version: 1
+capabilities:
+  # ---------------- ingestion & parsing
+  - {id: ingest.syslog_udp, name: Syslog UDP collector, category: ingestion, prevalence: 1.0, strategy: builtin, keywords: [syslog]}
+  - {id: ingest.syslog_tcp, name: Syslog TCP/TLS collector, category: ingestion, prevalence: 1.0, strategy: builtin, keywords: [syslog tcp, tls syslog]}
+  - {id: ingest.file_tail, name: File/agent log collection, category: ingestion, prevalence: 0.9, strategy: builtin, keywords: [log forwarder, agent, file integrity]}
+  - {id: ingest.http_api, name: HTTP event collector API, category: ingestion, prevalence: 1.0, strategy: builtin, keywords: [http event collector, hec, ingestion api, logs ingestion api]}
+  - {id: ingest.batch_pipeline, name: Buffered ingest pipeline, category: ingestion, prevalence: 1.0, strategy: builtin, keywords: [pipeline, data pipeline]}
+  - {id: ingest.cloud_aws, name: AWS CloudTrail / S3 ingestion, category: ingestion, prevalence: 0.9, strategy: plugin, keywords: [cloudtrail, aws, s3 bucket, guardduty]}
+  - {id: ingest.cloud_azure, name: Azure / Entra ID log ingestion, category: ingestion, prevalence: 0.8, strategy: plugin, keywords: [azure, entra, azure ad, microsoft 365, defender]}
+  - {id: ingest.cloud_gcp, name: GCP audit log ingestion, category: ingestion, prevalence: 0.7, strategy: plugin, keywords: [gcp, google cloud, cloud audit logs]}
+  - {id: ingest.kafka, name: Kafka / message bus ingestion, category: ingestion, prevalence: 0.6, strategy: plugin, keywords: [kafka, message queue, event hub]}
+  - {id: ingest.otel, name: OpenTelemetry logs ingestion, category: ingestion, prevalence: 0.4, strategy: plugin, keywords: [opentelemetry, otel, otlp]}
+  - {id: ingest.data_pipeline_routing, name: Pipeline filtering/routing to reduce cost, category: ingestion, prevalence: 0.6, strategy: manual, keywords: [data pipeline management, routing, filtering, cost reduction, cribl, ingest cost]}
+  - {id: parse.json, name: JSON parsing, category: parsing, prevalence: 1.0, strategy: builtin, keywords: [json]}
+  - {id: parse.cef, name: CEF parsing, category: parsing, prevalence: 0.9, strategy: builtin, keywords: [cef, common event format]}
+  - {id: parse.leef, name: LEEF parsing, category: parsing, prevalence: 0.6, strategy: builtin, keywords: [leef]}
+  - {id: parse.syslog, name: Syslog RFC3164/5424 parsing, category: parsing, prevalence: 1.0, strategy: builtin, keywords: [rfc5424, rfc3164]}
+  - {id: parse.kv, name: Key-value parsing, category: parsing, prevalence: 1.0, strategy: builtin, keywords: [key value]}
+  - {id: parse.web_access, name: Web server access logs, category: parsing, prevalence: 1.0, strategy: builtin, keywords: [apache, nginx, access log, iis]}
+  - {id: parse.linux_auth, name: Linux auth/sshd/sudo, category: parsing, prevalence: 1.0, strategy: builtin, keywords: [sshd, sudo, linux authentication]}
+  - {id: parse.windows_events, name: Windows Event Log (XML/JSON), category: parsing, prevalence: 1.0, strategy: parser_spec, keywords: [windows event, sysmon, event id 4624, evtx]}
+  - {id: parse.firewall_paloalto, name: Palo Alto firewall logs, category: parsing, prevalence: 0.9, strategy: parser_spec, keywords: [palo alto, pan-os]}
+  - {id: parse.firewall_fortinet, name: Fortinet FortiGate logs, category: parsing, prevalence: 0.9, strategy: parser_spec, keywords: [fortinet, fortigate]}
+  - {id: parse.dns, name: DNS query logs (bind/dnsmasq), category: parsing, prevalence: 0.8, strategy: parser_spec, keywords: [dns logs, bind, dnsmasq, dns query]}
+  - {id: parse.zeek, name: Zeek network logs, category: parsing, prevalence: 0.6, strategy: parser_spec, keywords: [zeek, bro ids]}
+  - {id: parse.custom_declarative, name: No-code custom parsers, category: parsing, prevalence: 0.8, strategy: builtin, keywords: [custom parser, parser builder, no-code parsing]}
+  - {id: parse.ai_assisted, name: AI-assisted parser generation, category: parsing, prevalence: 0.4, strategy: manual, keywords: [ai parser, auto parsing, generative parser]}
+  - {id: normalize.common_schema, name: Common schema normalization (ECS/OCSF/ASIM/UDM), category: parsing, prevalence: 1.0, strategy: builtin, keywords: [ocsf, ecs, asim, udm, normalization, schema]}
+  - {id: normalize.ocsf_export, name: OCSF schema mapping/export, category: parsing, prevalence: 0.5, strategy: plugin, keywords: [ocsf, open cybersecurity schema framework]}
+  # ---------------- storage & search
+  - {id: storage.embedded, name: Indexed event storage, category: storage, prevalence: 1.0, strategy: builtin, keywords: [data lake, storage]}
+  - {id: storage.retention, name: Retention policies, category: storage, prevalence: 1.0, strategy: builtin, keywords: [retention]}
+  - {id: storage.tiered_archive, name: Tiered / cold archive storage, category: storage, prevalence: 0.8, strategy: plugin, keywords: [archive, cold storage, data tiering, basic logs, frozen tier]}
+  - {id: search.full_text, name: Full-text search, category: search, prevalence: 1.0, strategy: builtin, keywords: [full-text, search]}
+  - {id: search.query_language, name: Query language, category: search, prevalence: 1.0, strategy: builtin, keywords: [kql, spl, esql, yara-l, query language]}
+  - {id: search.aggregations, name: Aggregations / stats, category: search, prevalence: 1.0, strategy: builtin, keywords: [stats, aggregation]}
+  - {id: search.timechart, name: Time series charts, category: search, prevalence: 1.0, strategy: builtin, keywords: [timechart, time series]}
+  - {id: search.saved_searches, name: Saved searches, category: search, prevalence: 1.0, strategy: builtin, keywords: [saved search]}
+  - {id: search.natural_language, name: Natural-language search (AI), category: search, prevalence: 0.7, strategy: plugin, keywords: [natural language search, natural language query, ask in plain english, nl2query, text-to-query]}
+  - {id: search.federated, name: Federated search across external stores, category: search, prevalence: 0.5, strategy: manual, keywords: [federated search, search in place, query s3, data federation]}
+  # ---------------- detection
+  - {id: detection.sigma, name: Sigma rule support, category: detection, prevalence: 0.6, strategy: builtin, keywords: [sigma]}
+  - {id: detection.realtime_streaming, name: Real-time streaming detection, category: detection, prevalence: 1.0, strategy: builtin, keywords: [real-time detection, streaming detection, near real-time]}
+  - {id: detection.correlation, name: Multi-event correlation, category: detection, prevalence: 1.0, strategy: builtin, keywords: [correlation, correlation rule]}
+  - {id: detection.threshold, name: Threshold rules, category: detection, prevalence: 1.0, strategy: builtin, keywords: [threshold]}
+  - {id: detection.sequence, name: Sequence / temporal detections, category: detection, prevalence: 0.8, strategy: builtin, keywords: [sequence, eql, temporal]}
+  - {id: detection.mitre_mapping, name: MITRE ATT&CK mapping, category: detection, prevalence: 1.0, strategy: builtin, keywords: [mitre, att&ck, attack framework]}
+  - {id: detection.attack_coverage, name: ATT&CK coverage map, category: detection, prevalence: 0.8, strategy: builtin, keywords: [coverage map, detection coverage, mitre coverage]}
+  - {id: detection.content_updates, name: Vendor-managed detection content updates, category: detection, prevalence: 1.0, strategy: builtin, keywords: [detection content, content update, prebuilt rules, out-of-the-box detections]}
+  - {id: detection.rule_testing, name: Detection-as-code testing, category: detection, prevalence: 0.6, strategy: builtin, keywords: [detection as code, detection-as-code, rule testing, ci/cd, unit test]}
+  - {id: detection.cloud_rules, name: Cloud threat detections, category: detection, prevalence: 0.9, strategy: sigma_pack, sigma_tags: [cloud], keywords: [cloud detection, cloud threat, cspm, cdr]}
+  - {id: detection.web_attacks, name: Web attack detections, category: detection, prevalence: 0.9, strategy: sigma_pack, sigma_tags: [web], keywords: [web attack, sql injection, web shell, owasp]}
+  - {id: detection.linux_rules, name: Linux threat detections, category: detection, prevalence: 0.9, strategy: sigma_pack, sigma_tags: [linux], keywords: [linux threat, linux malware]}
+  - {id: detection.identity_threats, name: Identity threat detection (ITDR), category: detection, prevalence: 0.8, strategy: rule, keywords: [itdr, identity threat, mfa fatigue, impossible travel, credential stuffing, password spray]}
+  - {id: detection.ransomware, name: Ransomware behaviour detections, category: detection, prevalence: 0.9, strategy: rule, keywords: [ransomware, encryption burst, shadow copy]}
+  - {id: detection.ml_anomaly, name: ML anomaly detection jobs, category: detection, prevalence: 0.8, strategy: plugin, keywords: [machine learning, anomaly detection, ml job, outlier]}
+  - {id: detection.ai_rule_generation, name: AI-generated detections, category: detection, prevalence: 0.5, strategy: builtin, keywords: [ai detection engineering, generate detection, ai-generated rule, detection copilot]}
+  # ---------------- UEBA & intel
+  - {id: ueba.baseline_anomaly, name: Behavioural baselines, category: ueba, prevalence: 0.8, strategy: builtin, keywords: [ueba, baseline, behavioral analytics, behavioural]}
+  - {id: ueba.first_seen, name: First-seen / rare activity, category: ueba, prevalence: 0.8, strategy: builtin, keywords: [first seen, rare, new country]}
+  - {id: ueba.entity_analytics, name: Entity analytics & timelines, category: ueba, prevalence: 0.8, strategy: builtin, keywords: [entity analytics, entity timeline, entity page, asset risk]}
+  - {id: ueba.peer_groups, name: Peer-group analytics, category: ueba, prevalence: 0.5, strategy: plugin, keywords: [peer group]}
+  - {id: threat_intel.ioc_matching, name: IOC matching, category: intel, prevalence: 1.0, strategy: builtin, keywords: [ioc, indicator, threat intelligence]}
+  - {id: threat_intel.feed_ingestion, name: Threat intel feeds, category: intel, prevalence: 1.0, strategy: builtin, keywords: [threat feed, ti feed, intel feed]}
+  - {id: threat_intel.stix_taxii, name: STIX/TAXII feeds, category: intel, prevalence: 0.8, strategy: plugin, keywords: [stix, taxii, misp, opencti]}
+  - {id: enrich.geoip, name: GeoIP enrichment, category: enrichment, prevalence: 1.0, strategy: plugin, keywords: [geoip, geolocation, maxmind]}
+  - {id: enrich.asset_identity, name: Asset & identity context, category: enrichment, prevalence: 0.9, strategy: plugin, keywords: [asset inventory, identity context, cmdb, asset context]}
+  # ---------------- response & workflow
+  - {id: alerting.dedup_suppression, name: Alert dedup & suppression, category: alerting, prevalence: 1.0, strategy: builtin, keywords: [suppression, deduplication, alert fatigue]}
+  - {id: alerting.risk_based, name: Risk-based alerting, category: alerting, prevalence: 0.8, strategy: builtin, keywords: [risk-based alerting, rba, risk score]}
+  - {id: alerting.webhook, name: Webhook / chat notifications, category: alerting, prevalence: 1.0, strategy: builtin, keywords: [webhook, slack, teams]}
+  - {id: alerting.email, name: Email notifications, category: alerting, prevalence: 1.0, strategy: builtin, keywords: [email]}
+  - {id: alerting.triage_workflow, name: Alert triage workflow, category: alerting, prevalence: 1.0, strategy: builtin, keywords: [triage, alert queue]}
+  - {id: alerting.ai_triage, name: AI alert triage & summarization, category: alerting, prevalence: 0.8, strategy: plugin, keywords: [ai triage, agentic soc, ai agent, copilot, gemini, alert summarization, autonomous soc, ai investigation]}
+  - {id: case.management, name: Case management, category: response, prevalence: 0.9, strategy: builtin, keywords: [case management, incident management]}
+  - {id: soar.playbooks, name: SOAR playbooks, category: response, prevalence: 0.9, strategy: builtin, keywords: [soar, playbook, automation, orchestration]}
+  - {id: soar.auto_containment, name: Automated containment, category: response, prevalence: 0.7, strategy: builtin, keywords: [containment, isolate host, block ip, auto response]}
+  - {id: response.ticketing, name: Ticketing integrations (Jira/ServiceNow), category: response, prevalence: 0.9, strategy: plugin, keywords: [jira, servicenow, ticketing]}
+  # ---------------- platform & governance
+  - {id: platform.plugins, name: Extensibility / apps, category: platform, prevalence: 1.0, strategy: builtin, keywords: [app, marketplace, extension, integration]}
+  - {id: platform.lightweight_single_binary, name: Single-node lightweight deployment, category: platform, prevalence: 0.3, strategy: builtin, keywords: [lightweight, single node]}
+  - {id: platform.rbac, name: Role-based access control, category: platform, prevalence: 1.0, strategy: manual, keywords: [rbac, role-based access, permissions]}
+  - {id: platform.multi_tenancy, name: Multi-tenancy, category: platform, prevalence: 0.7, strategy: manual, keywords: [multi-tenant, mssp, multi tenancy]}
+  - {id: platform.ha_cluster, name: Horizontal scaling / HA, category: platform, prevalence: 0.9, strategy: manual, keywords: [high availability, cluster, horizontal scaling]}
+  - {id: platform.mcp_server, name: MCP / AI agent integration API, category: platform, prevalence: 0.5, strategy: plugin, keywords: [mcp, model context protocol, mcp server, agent integration]}
+  - {id: audit.log, name: Audit logging, category: governance, prevalence: 1.0, strategy: builtin, keywords: [audit log, audit trail]}
+  - {id: compliance.reports, name: Compliance reporting (PCI/HIPAA/ISO/NIS2), category: governance, prevalence: 0.9, strategy: plugin, keywords: [compliance, pci, hipaa, iso 27001, nis2, dora, soc 2]}
+  - {id: dashboard.ui, name: Web dashboards, category: ui, prevalence: 1.0, strategy: builtin, keywords: [dashboard, visualization]}
+  - {id: market.self_evolution, name: Market-driven self-update, category: platform, prevalence: 0.0, strategy: builtin, keywords: []}

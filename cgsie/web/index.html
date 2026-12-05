@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CG-SIE</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">CG-SIE</div>
+  <nav id="tabs">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="search">Search</button>
+    <button data-tab="alerts">Alerts</button>
+    <button data-tab="rules">Detections</button>
+    <button data-tab="attack">ATT&amp;CK</button>
+    <button data-tab="market">Market</button>
+  </nav>
+  <button id="tokenBtn" class="ghost">API token</button>
+</header>
+<main>
+  <section id="overview" class="tab active">
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="card"><h3>Events per hour (24h)</h3><div id="timeline"></div></div>
+      <div class="card"><h3>Top datasets</h3><div id="datasets"></div></div>
+      <div class="card"><h3>Riskiest entities (24h)</h3><table id="riskTable"></table></div>
+      <div class="card"><h3>Latest alerts</h3><table id="latestAlerts"></table></div>
+    </div>
+  </section>
+
+  <section id="search" class="tab">
+    <form id="searchForm" class="row">
+      <input id="q" placeholder='e.g. event.outcome:failure | stats count by source.ip | sort -count | head 10' autocomplete="off">
+      <select id="range"><option value="3600">1h</option><option value="86400" selected>24h</option><option value="604800">7d</option><option value="">all</option></select>
+      <button>Search</button>
+      <button type="button" id="saveSearch" class="ghost">Save</button>
+    </form>
+    <div id="saved" class="chips"></div>
+    <div id="searchMeta" class="muted"></div>
+    <div id="results"></div>
+  </section>
+
+  <section id="alerts" class="tab">
+    <div class="row">
+      <select id="alertStatus"><option value="">all statuses</option><option>new</option><option>in_progress</option><option>closed</option><option>false_positive</option></select>
+      <button id="caseBtn" class="ghost">Create case from selected</button>
+    </div>
+    <table id="alertTable"></table>
+    <div id="alertDetail" class="card hidden"></div>
+  </section>
+
+  <section id="rules" class="tab">
+    <div id="ruleMeta" class="muted"></div>
+    <input id="ruleFilter" placeholder="filter rules">
+    <table id="ruleTable"></table>
+  </section>
+
+  <section id="attack" class="tab">
+    <div id="attackMeta" class="muted"></div>
+    <div id="attackGrid" class="attack"></div>
+  </section>
+
+  <section id="market" class="tab">
+    <div class="row">
+      <button id="runMarket">Run market cycle now</button>
+      <span id="marketMeta" class="muted"></span>
+    </div>
+    <div class="tiles" id="coverageTiles"></div>
+    <div class="grid2">
+      <div class="card"><h3>Coverage by category</h3><div id="catBars"></div></div>
+      <div class="card"><h3>Last cycle actions</h3><ul id="actions"></ul></div>
+    </div>
+    <div class="card"><h3>Proposed plugins (awaiting review)</h3><table id="proposals"></table></div>
+    <div class="card"><h3>Capability matrix (ranked by priority)</h3><table id="capTable"></table></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Example declarative parser: Windows events shipped as JSON by winlogbeat/NXLog
+# are handled by the JSON parser; this spec handles the classic
+# "EventID=4625 ... Account Name: x ... Source Network Address: y" text format.
+name: windows_text_security
+match: 'EventCode=\d+|EventID=\d+'
+patterns:
+  - '(?:EventCode|EventID)=(?P<event__code>\d+).*?Account Name:\s+(?P<user__name>[^\s]+).*?Source Network Address:\s+(?P<source__ip>[\d.]+)'
+  - '(?:EventCode|EventID)=(?P<event__code>\d+)'
+static: {event.dataset: windows.security}
+capabilities: [parse.windows_events]
+samples:
+  - raw: 'EventID=4625 An account failed to log on. Account Name: bob Source Network Address: 10.1.1.9'
+    expect: {event.code: '4625', user.name: bob, source.ip: 10.1.1.9}
+  - raw: 'EventCode=1102 The audit log was cleared.'
+    expect: {event.code: '1102'}

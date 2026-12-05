@@ -1,0 +1,80 @@
+title: SQL injection attempt
+id: web-sqli
+level: high
+logsource: {category: webserver}
+detection:
+  selection:
+    url.original|contains: ["' or '1'='1", "' or 1=1", 'union select', 'union%20select', 'union+select', 'sleep(', 'benchmark(', 'information_schema', '@@version', "';--", 'xp_cmdshell']
+  condition: selection
+falsepositives: [Security scanners you run yourself]
+tags: [attack.initial_access, attack.t1190]
+x-cgsie:
+  capability: detection.web_attacks
+  capability_level: partial
+  tests:
+    positive: [{event.category: web, url.original: "/a?id=1' UNION SELECT user,pass FROM users--"}]
+    negative: [{event.category: web, url.original: '/api/items?select=name'}]
+---
+title: Path traversal / local file inclusion attempt
+id: web-path-traversal
+level: high
+logsource: {category: webserver}
+detection:
+  selection:
+    url.original|contains: ['../', '..%2f', '%2e%2e/', '/etc/passwd', '/etc/shadow', 'c:\windows\win.ini', 'php://filter', 'file://']
+  condition: selection
+tags: [attack.initial_access, attack.t1190]
+x-cgsie:
+  tests:
+    positive: [{event.category: web, url.original: /../../etc/passwd}]
+    negative: [{event.category: web, url.original: /static/app.js}]
+---
+title: Cross-site scripting attempt
+id: web-xss
+level: medium
+logsource: {category: webserver}
+detection:
+  selection:
+    url.original|contains: ['<script', '%3cscript', 'javascript:', 'onerror=', 'onload=', 'document.cookie']
+  condition: selection
+tags: [attack.initial_access, attack.t1189]
+---
+title: Log4Shell / JNDI injection attempt
+id: web-jndi-injection
+level: critical
+logsource: {category: webserver}
+detection:
+  url:
+    url.original|contains: ['${jndi:', '%24%7bjndi', '${${', '${lower:', '${env:']
+  ua:
+    user_agent.original|contains: '${jndi:'
+  condition: url or ua
+tags: [attack.initial_access, attack.t1190, cve.2021-44228]
+x-cgsie:
+  tests:
+    positive: [{event.category: web, url.original: '/x?a=${jndi:ldap://e/a}'}]
+    negative: [{event.category: web, url.original: '/x?a=b'}]
+---
+title: Known attack tool user agent
+id: web-scanner-user-agent
+level: medium
+logsource: {category: webserver}
+detection:
+  selection:
+    user_agent.original|contains: [sqlmap, nikto, nuclei, masscan, zgrab, gobuster, dirbuster, wpscan, hydra, nmap scripting engine, acunetix, feroxbuster]
+  condition: selection
+tags: [attack.reconnaissance, attack.t1595.002]
+x-cgsie:
+  group_by: [source.ip]
+---
+title: Access to sensitive application files
+id: web-sensitive-files
+level: medium
+logsource: {category: webserver}
+detection:
+  selection:
+    url.path|endswith: ['/.env', '/.git/config', '/wp-config.php', '/.aws/credentials', '/id_rsa', '/.htpasswd', '/server-status', '/phpinfo.php']
+  wpconfig:
+    url.original|contains: 'wp-config.php'
+  condition: selection or wpconfig
+tags: [attack.discovery, attack.t1083]

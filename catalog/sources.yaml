@@ -1,0 +1,20 @@
+# Market-monitoring sources. Types:
+#   rss            - RSS 2.0 or Atom feed (vendor blogs, release notes)
+#   github_releases- GitHub REST releases for a repo (api.github.com)
+#   local          - a folder of .txt/.md/.html notes you drop in (analyst
+#                    reports, webinar notes, RFP requirements). Works offline.
+# weight scales how much a mention from the source counts.
+# These URLs were not reachable from the sandbox CG-SIE was built in. Run
+# `cgsie market sources --check` on your network and adjust as needed.
+sources:
+  - {name: microsoft-security-blog, type: rss, url: "https://www.microsoft.com/en-us/security/blog/feed/", weight: 1.0}
+  - {name: google-secops-release-notes, type: rss, url: "https://cloud.google.com/feeds/secops-release-notes.xml", weight: 1.5}
+  - {name: elastic-security-labs, type: rss, url: "https://www.elastic.co/security-labs/rss/feed.xml", weight: 1.0}
+  - {name: splunk-blog, type: rss, url: "https://www.splunk.com/en_us/blog/feed.xml", weight: 1.0}
+  - {name: crowdstrike-blog, type: rss, url: "https://www.crowdstrike.com/blog/feed/", weight: 1.0}
+  - {name: rapid7-blog, type: rss, url: "https://www.rapid7.com/blog/rss/", weight: 0.8}
+  - {name: wazuh-releases, type: github_releases, repo: wazuh/wazuh, weight: 1.5}
+  - {name: elastic-detection-rules, type: github_releases, repo: elastic/detection-rules, weight: 1.2}
+  - {name: sigma-releases, type: github_releases, repo: SigmaHQ/sigma, weight: 1.2}
+  - {name: opensearch-security-analytics, type: github_releases, repo: opensearch-project/security-analytics, weight: 1.2}
+  - {name: analyst-notes, type: local, path: catalog/market_notes, weight: 2.0}

@@ -1,0 +1,47 @@
+title: SSH brute force
+id: corr-ssh-bruteforce
+description: Many failed SSH logins from one source.
+level: high
+correlation:
+  type: event_count
+  rules: [ssh-failed-login]
+  group-by: [source.ip]
+  timespan: 10m
+  condition: {gte: 10}
+tags: [attack.credential_access, attack.t1110.001]
+---
+title: SSH brute force followed by successful login
+id: corr-ssh-bruteforce-success
+description: Repeated failures then a success from the same source - likely compromised account.
+level: critical
+correlation:
+  type: sequence
+  rules: [ssh-failed-login, ssh-failed-login, ssh-failed-login, ssh-failed-login, ssh-failed-login, ssh-successful-login]
+  group-by: [source.ip]
+  timespan: 30m
+tags: [attack.credential_access, attack.t1110, attack.initial_access, attack.t1078]
+---
+title: Password spraying
+id: corr-password-spray
+x-cgsie: {capability: detection.identity_threats, capability_level: partial}
+description: One source failing authentication as many distinct users.
+level: high
+logsource: {product: any}
+correlation:
+  type: value_count
+  filter: {event.category: authentication, event.outcome: failure}
+  group-by: [source.ip]
+  timespan: 15m
+  condition: {gte: 8, field: user.name}
+tags: [attack.credential_access, attack.t1110.003]
+---
+title: Web attack campaign from single source
+id: corr-web-attack-burst
+level: high
+correlation:
+  type: event_count
+  rules: [web-sqli, web-path-traversal, web-xss, web-jndi-injection, web-sensitive-files]
+  group-by: [source.ip]
+  timespan: 10m
+  condition: {gte: 3}
+tags: [attack.initial_access, attack.t1190]

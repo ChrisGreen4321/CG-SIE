@@ -1,0 +1,71 @@
+title: Connection to common C2 / backdoor port
+id: net-suspicious-port
+level: medium
+logsource: {product: cgsie}
+detection:
+  selection:
+    destination.port: [4444, 1337, 31337, 6667, 9001, 9030, 5555, 12345]
+  condition: selection
+falsepositives: [Legitimate services on non-standard ports]
+tags: [attack.command_and_control, attack.t1571]
+x-cgsie:
+  group_by: [source.ip]
+  tests:
+    positive: [{destination.port: 9001, source.ip: 10.0.0.5}]
+    negative: [{destination.port: 443, source.ip: 10.0.0.5}]
+---
+title: Windows security audit log cleared
+id: win-audit-log-cleared
+level: high
+logsource: {product: windows, service: security}
+detection:
+  selection: {event.code: [1102, '1102']}
+  condition: selection
+tags: [attack.defense_evasion, attack.t1070.001]
+---
+title: Windows user account created
+id: win-user-created
+level: medium
+logsource: {product: windows, service: security}
+detection:
+  selection: {event.code: [4720, '4720']}
+  condition: selection
+tags: [attack.persistence, attack.t1136.001]
+---
+title: Encoded PowerShell command line
+id: win-powershell-encoded
+level: high
+logsource: {product: windows, category: process_creation}
+detection:
+  img:
+    Image|endswith: ['\powershell.exe', '\pwsh.exe']
+  enc:
+    CommandLine|windash|contains: [' -enc ', ' -encodedcommand ', ' -ec ']
+  condition: img and enc
+tags: [attack.execution, attack.t1059.001, attack.defense_evasion, attack.t1027]
+x-cgsie:
+  tests:
+    positive: [{event.dataset: windows.sysmon, event.category: process, event.action: process_start, process.executable: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', process.command_line: 'powershell.exe -nop -enc SQBFAFgA'}]
+    negative: [{event.dataset: windows.sysmon, event.category: process, event.action: process_start, process.executable: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', process.command_line: 'powershell.exe -File backup.ps1'}]
+---
+title: AWS CloudTrail logging stopped or deleted
+id: aws-cloudtrail-disabled
+level: high
+logsource: {product: aws, service: cloudtrail}
+detection:
+  selection:
+    event.action: [StopLogging, DeleteTrail, UpdateTrail, PutEventSelectors]
+  condition: selection
+tags: [attack.defense_evasion, attack.t1562.008]
+---
+title: AWS console login without MFA
+id: aws-console-login-no-mfa
+level: medium
+logsource: {product: aws, service: cloudtrail}
+detection:
+  selection:
+    event.action: ConsoleLogin
+    additionalEventData.MFAUsed: 'No'
+    responseElements.ConsoleLogin: Success
+  condition: selection
+tags: [attack.initial_access, attack.t1078.004]

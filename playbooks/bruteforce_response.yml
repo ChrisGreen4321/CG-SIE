@@ -1,0 +1,8 @@
+name: contain successful brute force
+when:
+  rule_id: corr-ssh-bruteforce-success
+actions:
+  - add_ioc: {field: source.ip, type: ip, ttl_days: 1}   # all later activity from this IP alerts as TI hit
+  - create_case: "Compromised account via SSH brute force from {details.source.ip}"
+  - log: "Containment: {details.source.ip} added to blocklist; case opened for alert {id}"
+  # - webhook: {url: "https://firewall.example.com/api/block", body: {ip: "{details.source.ip}"}}

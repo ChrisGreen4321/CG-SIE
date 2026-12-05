@@ -1,0 +1,26 @@
+# Copy to config.yml and run: cgsie -c config.yml serve
+data_dir: data
+retention_days: 30
+api: {host: 127.0.0.1, port: 8080, token: null}   # or set CGSIE_API_TOKEN
+ingest:
+  syslog_udp: 5514
+  syslog_tcp: 5514
+  files:
+    - {path: /var/log/auth.log}
+    - {path: /var/log/nginx/access.log, parser: access}
+intel:
+  feeds:
+    - {name: feodo-c2, url: "https://feodotracker.abuse.ch/downloads/ipblocklist.txt", type: ip, ttl_days: 2}
+notify:
+  min_severity: high
+  webhooks:
+    # - {url: "https://hooks.slack.com/services/XXX", format: slack}
+  email: null   # {host: smtp.example.com, port: 587, starttls: true, from: siem@x, to: [soc@x], username: u, password: p}
+market:
+  enabled: true
+  interval_hours: 24
+  builder:
+    ai_enabled: false            # true + `pip install cgsie[ai]` + `ant auth login` (or ANTHROPIC_API_KEY)
+    model: claude-opus-5-5
+    max_features_per_cycle: 2
+    auto_enable_generated_code: false
