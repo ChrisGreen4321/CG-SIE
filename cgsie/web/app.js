@@ -30,9 +30,9 @@ function bars(el, items, globalMax) {
 
 function columnChart(el, points) {
   if (!points.length) { el.innerHTML = '<div class="muted">no events yet</div>'; return; }
-  const W = 600, H = 140, max = Math.max(...points.map((p) => p[1])), bw = W / points.length;
+  const W = 600, H = 140, TOP = 16, max = Math.max(...points.map((p) => p[1])), bw = W / points.length;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H + 16}" width="100%">` + points.map((p, i) => {
-    const h = Math.max(1, (H - 4) * p[1] / max);
+    const h = Math.max(1, (H - TOP) * p[1] / max);
     return `<rect x="${i * bw + 1}" y="${H - h}" width="${Math.max(1, bw - 2)}" height="${h}" rx="2" fill="var(--accent)"><title>${esc(fmtTs(p[0]))}: ${p[1]}</title></rect>`;
   }).join("") + `<text x="0" y="${H + 12}">${esc(fmtTs(points[0][0]).slice(11, 16))}</text><text x="${W}" y="${H + 12}" text-anchor="end">${esc(fmtTs(points.at(-1)[0]).slice(11, 16))}</text><text x="${W}" y="10" text-anchor="end">max ${max}</text></svg>`;
 }

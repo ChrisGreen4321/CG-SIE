@@ -104,7 +104,7 @@ def get_alert(siem, q, body, aid):
     a = siem.store.alert(int(aid))
     if not a:
         raise ApiError(404, "no such alert")
-    a["events"] = siem.store.get_events(a["event_ids"][:50])
+    a["events"] = sorted(siem.store.get_events(a["event_ids"][:50]), key=lambda e: e.get("@timestamp", 0))
     return a
 
 
